@@ -2,7 +2,7 @@
 (() => {
   'use strict';
 
-  const WORD_BANK = window.WORD_BANK || { 1: [], 2: [], 3: [] };
+  const WORD_BANK = Array.isArray(window.WORD_BANK) ? window.WORD_BANK : [];
   const STORAGE_KEY = 'aika_alias_config_v1';
   const THEME_KEY = 'aika_alias_theme_v1';
 
@@ -103,7 +103,6 @@
 
   let config = {
     ...PRESETS.standard,
-    scaleWords: true,
     carryTimer: false,
     customWords: [],
     players: []
@@ -156,7 +155,7 @@
     timerRafId: null,
     resolveTimeoutIds: [],
     resolveData: null,
-    decks: { 1: [], 2: [], 3: [], all: [] },
+    deck: [],
     history: [],
     totalWordsExplained: 0,
     totalTimeouts: 0,
@@ -205,44 +204,33 @@
   }
 
   function totalWordPoolCount() {
-    return WORD_BANK[1].length + WORD_BANK[2].length + WORD_BANK[3].length + config.customWords.length;
+    return WORD_BANK.length + config.customWords.length;
   }
 
-  function initDecks() {
+  function initDeck() {
     const customEntries = config.customWords.map((w) => ({ w, c: 'Oma sana' }));
-    state.decks = {
-      1: shuffle([...WORD_BANK[1], ...customEntries]),
-      2: shuffle([...WORD_BANK[2], ...customEntries]),
-      3: shuffle([...WORD_BANK[3], ...customEntries]),
-      all: shuffle([...WORD_BANK[1], ...WORD_BANK[2], ...WORD_BANK[3], ...customEntries])
-    };
+    state.deck = shuffle([...WORD_BANK, ...customEntries]);
   }
 
-  function drawWord(tier) {
-    const key = config.scaleWords ? (tier === 1 || tier === 2 || tier === 3 ? tier : 3) : 'all';
+  function drawWord() {
     const usedThisTurn = new Set(state.turnWordsDone.map((x) => x.w));
     if (state.currentWord) usedThisTurn.add(state.currentWord.w);
 
-    if (!state.decks[key] || state.decks[key].length === 0) {
-      const base = key === 'all'
-        ? [...WORD_BANK[1], ...WORD_BANK[2], ...WORD_BANK[3]]
-        : [...WORD_BANK[key]];
-      const customEntries = config.customWords.map((w) => ({ w, c: 'Oma sana' }));
-      state.decks[key] = shuffle([...base, ...customEntries]);
+    if (!state.deck || state.deck.length === 0) {
+      initDeck();
     }
 
-    const idx = state.decks[key].findIndex((item) => !usedThisTurn.has(item.w));
+    const idx = state.deck.findIndex((item) => !usedThisTurn.has(item.w));
     if (idx >= 0) {
-      const [picked] = state.decks[key].splice(idx, 1);
+      const [picked] = state.deck.splice(idx, 1);
       return picked;
     }
-    return state.decks[key].shift();
+    return state.deck.shift();
   }
 
-  function returnWordToDeck(wordObj, tier) {
+  function returnWordToDeck(wordObj) {
     if (!wordObj) return;
-    const key = config.scaleWords ? (tier === 1 || tier === 2 || tier === 3 ? tier : 3) : 'all';
-    state.decks[key].push(wordObj);
+    state.deck.push(wordObj);
   }
 
   // ============================================================
@@ -344,7 +332,6 @@
     cfgTime3: $('cfg-time-3'),
     cfgTime5: $('cfg-time-5'),
     cfgTurnSeconds: $('cfg-turn-seconds'),
-    cfgScaleWords: $('cfg-scale-words'),
     cfgCarryTimer: $('cfg-carry-timer'),
     cfgCustomWords: $('cfg-custom-words'),
     btnSavePlayersOnly: $('btn-save-players-only'),
@@ -699,7 +686,7 @@
       els.idlePenaltyPreview.textContent = `−${timeNode.penalty}`;
 
       const zColor = TEAM_TIER_COLORS[teamNode.tier];
-      els.idleZonePill.textContent = `Taso ${teamNode.tier} · ${teamNode.words} sanaa`;
+      els.idleZonePill.textContent = `${teamNode.words} sanaa / vuoro`;
       els.idleZonePill.style.backgroundColor = `color-mix(in srgb, ${zColor} 16%, transparent)`;
       els.idleZonePill.style.borderColor = `color-mix(in srgb, ${zColor} 45%, var(--border))`;
       els.idleZonePill.style.color = zColor;
@@ -821,7 +808,7 @@
     state.totalTimeouts = 0;
     state.totalActiveMs = 0;
 
-    initDecks();
+    initDeck();
     renderLegends();
     renderBoards();
     renderPhase();
@@ -842,7 +829,7 @@
     state.lastSecondTicked = null;
     state.phase = 'playing';
 
-    state.currentWord = drawWord(teamNode.tier);
+    state.currentWord = drawWord();
     renderPhase();
     renderCurrentWord();
     startTimer();
@@ -933,8 +920,7 @@
       finishTurn();
     } else {
       Sound.correct();
-      const teamNode = state.teamTrack[state.teamPos];
-      state.currentWord = drawWord(teamNode.tier);
+      state.currentWord = drawWord();
       renderPhase();
       renderCurrentWord();
     }
@@ -943,17 +929,15 @@
   function skipWord() {
     if (state.phase !== 'playing' || !state.currentWord) return;
     Sound.skip();
-    const teamNode = state.teamTrack[state.teamPos];
-    returnWordToDeck(state.currentWord, teamNode.tier);
-    state.currentWord = drawWord(teamNode.tier);
+    returnWordToDeck(state.currentWord);
+    state.currentWord = drawWord();
     renderCurrentWord();
   }
 
   function undoLastWord() {
     if (state.phase !== 'playing' || state.turnWordsDone.length === 0) return;
-    const teamNode = state.teamTrack[state.teamPos];
     if (state.currentWord) {
-      returnWordToDeck(state.currentWord, teamNode.tier);
+      returnWordToDeck(state.currentWord);
     }
     state.currentWord = state.turnWordsDone.pop();
     state.totalWordsExplained = Math.max(0, state.totalWordsExplained - 1);
@@ -1266,7 +1250,6 @@
     els.cfgTime3.value = config.time3;
     els.cfgTime5.value = config.time5;
     els.cfgTurnSeconds.value = config.turnSeconds;
-    els.cfgScaleWords.checked = config.scaleWords;
     els.cfgCarryTimer.checked = config.carryTimer;
     els.cfgCustomWords.value = config.customWords.join(', ');
     renderSettingsPlayers();
@@ -1320,7 +1303,6 @@
     config.time3 = m3;
     config.time5 = m5;
     config.turnSeconds = clampInt(els.cfgTurnSeconds.value, 15, 180, 60);
-    config.scaleWords = els.cfgScaleWords.checked;
     config.carryTimer = els.cfgCarryTimer.checked;
     config.customWords = els.cfgCustomWords.value
       .split(/[\n,;]+/)

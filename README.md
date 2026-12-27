@@ -22,8 +22,7 @@ Pelilaudalla on kaksi erillistä palloreittiä:
 
 ## Ominaisuudet
 
-- **1 149 suomenkielistä sanaa** kolmessa vaikeustasossa (`Taso 1`: 396 sanaa, `Taso 2`: 357 sanaa, `Taso 3`: 396 sanaa)
-- Skaalautuva sanasto, joka vaikeutuu reitin edetessä (voidaan myös kytkeä pois)
+- **3 429 arkista ja hauskaa suomenkielistä sanaa** yhtenäisessä sanastossa — vaikeat akateemiset sanat on poistettu, ja pelin haaste kasvaa selitettävien sanojen määrän (`4 → 6 → 8`) sekä tiimalasin etenemisen myötä
 - Animoitu, responsiivinen SVG-pelilauta mobiilille ja työpöydälle
 - Tumma ja vaalea väriteema (muistetaan selaimessa)
 - Ääniefektit Web Audio API:lla (kello, oikein, ohitus, aikalisä, liike, voitto/häviö)
@@ -54,5 +53,5 @@ Voit julkaista pelin suoraan GitHubista selaimessa pelattavaksi:
 
 - `index.html` — Pelin käyttöliittymä ja modaalit
 - `styles.css` — Vaalea ja tumma teema sekä responsiivinen tyylittely
-- `words.js` — 1 149 suomenkielisen sanan sanapankki kolmella tasolla
+- `words.js` — 3 429 arkisen suomenkielisen sanan yhtenäinen sanapankki
 - `app.js` — Pelilogiikka, SVG-pelilauta, ajastin, animaatiot ja ääniefektit

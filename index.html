@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Aika-Alias — Tiimipeli aikaa vastaan</title>
-  <meta name="description" content="Suomenkielinen Alias-tyylinen yhteistyöpeli, jossa tiimi kilpailee aikaa ja tiimalasia vastaan kahdella vaikeutuvalla palloreitillä. Yli 1 100 suomenkielistä sanaa." />
+  <meta name="description" content="Suomenkielinen Alias-tyylinen yhteistyöpeli, jossa tiimi kilpailee aikaa ja tiimalasia vastaan kahdella vaikeutuvalla palloreitillä. Yli 3 400 arkista suomenkielistä sanaa." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23181c27'/%3E%3Cpath d='M18 12h28M18 52h28M22 12v10a10 10 0 0 0 4.4 8.3L32 34l5.6-3.7A10 10 0 0 0 42 22V12M22 52V42a10 10 0 0 1 4.4-8.3L32 30l5.6 3.7A10 10 0 0 1 42 42v10' fill='none' stroke='%23f59e0b' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -25,7 +25,7 @@
         </div>
         <div>
           <h1 class="brand-title">Aika-Alias</h1>
-          <p id="wordbank-subtitle" class="brand-subtitle">Yhteistyöpeli aikaa vastaan · 1 149 sanaa</p>
+          <p id="wordbank-subtitle" class="brand-subtitle">Yhteistyöpeli aikaa vastaan · 3 429 sanaa</p>
         </div>
       </div>
 
@@ -142,7 +142,7 @@
               <h2 id="idle-explainer-title" class="phase-heading">Valmiina vuoroon!</h2>
               <p class="muted-text">Anna laite selittäjälle. Muut tiimiläiset arvaavat sanoja.</p>
             </div>
-            <div id="idle-zone-pill" class="zone-pill tabular-nums">Taso 1 · 4 sanaa</div>
+            <div id="idle-zone-pill" class="zone-pill tabular-nums">4 sanaa / vuoro</div>
           </div>
 
           <div class="metrics-3">
@@ -484,23 +484,13 @@
           </div>
         </div>
 
-        <div class="settings-2col">
-          <label class="surface-subtle settings-inline-row">
-            <div>
-              <div style="font-size:12px; font-weight:700;">Kierrosaika (sekuntia)</div>
-              <div style="font-size:12px; color:var(--muted-foreground);">Oletus 60 s (1 min)</div>
-            </div>
-            <input id="cfg-turn-seconds" type="number" min="15" max="180" step="5" value="60" class="num-input tabular-nums" style="width:74px;" />
-          </label>
-
-          <label class="surface-subtle settings-inline-row" style="cursor:pointer;">
-            <div>
-              <div style="font-size:12px; font-weight:700;">Skaalautuva sanasto</div>
-              <div style="font-size:12px; color:var(--muted-foreground);">Vaikeammat sanat 6 &amp; 8 palloilla</div>
-            </div>
-            <input id="cfg-scale-words" type="checkbox" checked style="width:18px; height:18px; accent-color:var(--primary);" />
-          </label>
-        </div>
+        <label class="surface-subtle settings-inline-row">
+          <div>
+            <div style="font-size:12px; font-weight:700;">Kierrosaika (sekuntia)</div>
+            <div style="font-size:12px; color:var(--muted-foreground);">Oletus 60 s (1 min)</div>
+          </div>
+          <input id="cfg-turn-seconds" type="number" min="15" max="180" step="5" value="60" class="num-input tabular-nums" style="width:74px;" />
+        </label>
 
         <label class="surface-subtle settings-inline-row" style="cursor:pointer;">
           <div>
