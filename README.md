@@ -17,7 +17,8 @@ Pelilaudalla on kaksi erillistä palloreittiä:
 2. Vuoro kestää aina **1 minuutin**. Selitä sanoja tiimiläisille sanomatta itse sanaa tai sen osia.
 3. Jos **minuutti loppuu kesken**, tiimalasi siirtyy **yhden pallon eteenpäin** Ajan reitillä ja uusi minuutti alkaa heti automaattisesti.
 4. Kun kaikki vuoron sanat on saatu selitettyä, tiimi liikkuu **eteenpäin** selitettyjen sanojen verran ja heti sen jälkeen **taaksepäin** sen verran kuin tiimalasin senhetkinen pallo näyttää.
-5. Peli päättyy, kun joko **tiimi pääsee oman reittinsä viimeiseen palloon (voitto)** tai **aika pääsee Ajan reitin viimeiseen palloon (häviö)**.
+5. **Vuoron päättyessä aika (tiimalasi) liikkuu myös aina yhden pallon eteenpäin** Ajan reitillä (ellei tiimi jo päässyt maaliin).
+6. Peli päättyy, kun joko **tiimi pääsee oman reittinsä viimeiseen palloon (voitto)** tai **aika pääsee Ajan reitin viimeiseen palloon (häviö)**.
 
 ## Ominaisuudet
 

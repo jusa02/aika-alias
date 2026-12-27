@@ -70,6 +70,10 @@
       stepBack: (stepIdx = 0) => {
         tone(360 - stepIdx * 24, 0.08, 'sine', 0.09, 0);
       },
+      timeAdvance: () => {
+        tone(392, 0.11, 'triangle', 0.1, 0);
+        tone(311.13, 0.15, 'triangle', 0.1, 0.09);
+      },
       turnComplete: () => {
         tone(523.25, 0.1, 'triangle', 0.12, 0);
         tone(659.25, 0.1, 'triangle', 0.12, 0.08);
@@ -729,7 +733,9 @@
       els.gameoverTitle.textContent = won ? 'Tiimi voitti!' : 'Aika voitti!';
       els.gameoverSubtitle.textContent = won
         ? 'Loistavaa tiimityötä! Selititte tienne maaliin ennen kuin tiimalasi ehti reittinsä loppuun.'
-        : `Tiimalasi saavutti Ajan reitin viimeisen pallon. Tiimi pääsi pallolle ${state.teamPos + 1} / ${state.teamTrack.length}.`;
+        : state.resolveData && state.resolveData.lostByTurnEnd
+          ? `Vuoron päättyessä tiimalasi siirtyi Ajan reitin viimeiselle pallolle. Tiimi pääsi pallolle ${state.teamPos + 1} / ${state.teamTrack.length}.`
+          : `Tiimalasi saavutti Ajan reitin viimeisen pallon kesken vuoron. Tiimi pääsi pallolle ${state.teamPos + 1} / ${state.teamTrack.length}.`;
       els.statTurns.textContent = String(state.history.length);
       els.statWords.textContent = String(state.totalWordsExplained);
       els.statTimeouts.textContent = String(state.totalTimeouts);
@@ -809,6 +815,7 @@
     state.currentWord = null;
     state.remainingMs = config.turnSeconds * 1000;
     state.carriedRemainingMs = null;
+    state.resolveData = null;
     state.history = [];
     state.totalWordsExplained = 0;
     state.totalTimeouts = 0;
@@ -827,6 +834,7 @@
     state.targetWords = teamNode.words;
     state.turnWordsDone = [];
     state.turnTimeouts = 0;
+    state.resolveData = null;
     state.remainingMs = (config.carryTimer && state.carriedRemainingMs !== null)
       ? state.carriedRemainingMs
       : config.turnSeconds * 1000;
@@ -988,6 +996,20 @@
     const toPos = won ? goalIndex : Math.max(0, rawFinal);
     const net = rawFinal - fromPos;
 
+    // Aika liikkuu aina +1 pallon eteenpäin myös vuoron päättyessä (ellei tiimi jo voittanut)
+    let newTimePos = state.timePos;
+    let lostByTurnEnd = false;
+    let nextPenalty = penalty;
+
+    if (!won && state.timePos < state.timeTrack.length - 1) {
+      newTimePos = state.timePos + 1;
+      state.timePos = newTimePos;
+      state.totalTimeouts += 1;
+      const nextTimeNode = state.timeTrack[newTimePos];
+      lostByTurnEnd = nextTimeNode.isLose;
+      nextPenalty = nextTimeNode.penalty;
+    }
+
     state.teamPos = toPos;
     state.phase = 'resolving';
     state.resolveData = {
@@ -997,7 +1019,10 @@
       penalty,
       net,
       won,
-      goalIndex
+      goalIndex,
+      newTimePos,
+      nextPenalty,
+      lostByTurnEnd
     };
 
     state.history.push({
@@ -1009,7 +1034,7 @@
       fromPos,
       toPos,
       timeouts: state.turnTimeouts,
-      outcome: won ? 'won' : 'continue'
+      outcome: won ? 'won' : lostByTurnEnd ? 'lost' : 'continue'
     });
 
     els.resolveTitle.textContent = won
@@ -1026,7 +1051,24 @@
     els.resWordsChips.innerHTML = state.turnWordsDone
       .map((item) => `<span class="chip surface-subtle">${escapeHtml(item.w)}</span>`)
       .join('');
-    els.btnNextTurn.textContent = won ? 'Näytä voitto! 🏆' : 'Seuraava vuoro →';
+
+    const timeNoteEl = $('res-time-advance-note');
+    if (timeNoteEl) {
+      if (won) {
+        timeNoteEl.classList.add('hidden');
+      } else {
+        timeNoteEl.classList.remove('hidden');
+        timeNoteEl.textContent = lostByTurnEnd
+          ? '⌛ Vuoron päättyessä tiimalasi siirtyy +1 pallon eteenpäin — viimeiselle pallolle (LOPPU)!'
+          : `⌛ Vuoron päättyessä tiimalasi siirtyy +1 pallon eteenpäin (seuraavan vuoron rangaistus −${nextPenalty}).`;
+      }
+    }
+
+    els.btnNextTurn.textContent = won
+      ? 'Näytä voitto! 🏆'
+      : lostByTurnEnd
+        ? 'Näytä lopputulos ⌛'
+        : 'Seuraava vuoro →';
 
     renderPhase();
     runMovementAnimation(state.resolveData);
@@ -1034,7 +1076,7 @@
 
   function runMovementAnimation(data) {
     clearResolveAnimations();
-    const { fromPos, toPos, wordsExplained, penalty, won, goalIndex } = data;
+    const { fromPos, toPos, wordsExplained, penalty, won, goalIndex, newTimePos, nextPenalty, lostByTurnEnd } = data;
     let delay = 220;
     const stepMs = 230;
 
@@ -1081,12 +1123,28 @@
         state.resolveTimeoutIds.push(id);
         delay += stepMs;
       }
+
+      // Vuoron lopun pakollinen +1 askel ajalle (tiimalasille)
+      delay += 360;
+      const idTimeStep = setTimeout(() => {
+        els.resBoxBack.style.borderColor = 'var(--border)';
+        state.visualTimePos = newTimePos;
+        renderBoards();
+        pulsePawn('time', 'animate-sand-shake');
+        Sound.timeAdvance();
+        els.resolveStatusTag.textContent = lostByTurnEnd
+          ? 'Tiimalasi saavutti viimeisen pallon!'
+          : `Tiimalasi eteni +1 (nyt −${nextPenalty})`;
+      }, delay);
+      state.resolveTimeoutIds.push(idTimeStep);
+      delay += 320;
     }
 
     const idDone = setTimeout(() => {
       els.resBoxForward.style.borderColor = 'var(--border)';
       els.resBoxBack.style.borderColor = 'var(--border)';
       state.visualTeamPos = toPos;
+      state.visualTimePos = state.timePos;
       renderBoards();
 
       if (won) {
@@ -1095,6 +1153,11 @@
         state.phase = 'won';
         renderPhase();
         launchConfetti();
+      } else if (lostByTurnEnd) {
+        Sound.lose();
+        state.phase = 'lost';
+        showAlert('⌛', 'Vuoron päättyessä tiimalasi siirtyi viimeiselle pallolle — aika voitti!', 'danger', 0);
+        renderPhase();
       } else {
         els.resolveStatusTag.textContent = 'Siirto valmis';
       }
@@ -1109,6 +1172,7 @@
     els.resBoxBack.style.borderColor = 'var(--border)';
 
     state.visualTeamPos = state.teamPos;
+    state.visualTimePos = state.timePos;
     renderBoards();
 
     if (state.resolveData && state.resolveData.won) {
@@ -1116,6 +1180,14 @@
       Sound.win();
       renderPhase();
       launchConfetti();
+      return;
+    }
+
+    if (state.resolveData && state.resolveData.lostByTurnEnd) {
+      state.phase = 'lost';
+      Sound.lose();
+      showAlert('⌛', 'Vuoron päättyessä tiimalasi siirtyi viimeiselle pallolle — aika voitti!', 'danger', 0);
+      renderPhase();
       return;
     }
 

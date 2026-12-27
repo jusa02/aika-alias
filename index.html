@@ -164,7 +164,7 @@
           </div>
 
           <div class="surface-subtle rule-hint">
-            <strong>Vuoron kulku:</strong> Selitä kaikki <strong id="idle-rule-count">4</strong> sanaa. Jos minuutti loppuu kesken, tiimalasi siirtyy yhden pallon eteenpäin ja uusi minuutti alkaa heti. Vuoron lopussa tiimi liikkuu eteenpäin selitettyjen sanojen verran ja takaisinpäin tiimalasin numeron verran.
+            <strong>Vuoron kulku:</strong> Selitä kaikki <strong id="idle-rule-count">4</strong> sanaa. Jos minuutti loppuu kesken, tiimalasi siirtyy yhden pallon eteenpäin ja uusi minuutti alkaa heti. Vuoron lopussa tiimi liikkuu eteenpäin selitettyjen sanojen verran ja takaisinpäin tiimalasin numeron verran, minkä jälkeen tiimalasi siirtyy aina yhden pallon eteenpäin.
           </div>
 
           <div class="action-row">
@@ -284,6 +284,10 @@
             </div>
           </div>
 
+          <div id="res-time-advance-note" class="surface-subtle rule-hint hidden" style="color: var(--foreground);">
+            ⌛ Vuoron päättyessä tiimalasi siirtyy +1 pallon eteenpäin.
+          </div>
+
           <div>
             <div class="metric-label" style="font-weight:700; margin-bottom:6px;">Vuoron selitetyt sanat</div>
             <div id="res-words-chips" class="chips-wrap"></div>
@@ -390,6 +394,7 @@
             <li>Kun kaikki vuoron sanat on selitetty, tiimi liikkuu omalla reitillään <strong>eteenpäin</strong> selitettyjen sanojen määrän verran.</li>
             <li>Heti sen jälkeen katsotaan, minkä numeron päällä tiimalasi on, ja tiimi liikkuu saman verran palloja <strong>taaksepäin</strong> (esim. −1, −2, −3 tai −5).</li>
             <li><strong>Voitto:</strong> Jos tiimi pääsee kokonaisliikkeen jälkeen oman reittinsä viimeiseen palloon (Maali), tiimi voittaa pelin!</li>
+            <li>Muussa tapauksessa <strong>tiimalasi liikkuu vuoron päättyessä aina yhden pallon eteenpäin</strong> Ajan reitillä (ja jos se saavuttaa viimeisen pallon, aika voittaa).</li>
           </ul>
         </div>
 
