@@ -2,7 +2,8 @@
 (() => {
   'use strict';
 
-  const WORD_BANK = Array.isArray(window.WORD_BANK) ? window.WORD_BANK : [];
+  const WORD_BANK_EASY = Array.isArray(window.WORD_BANK) ? window.WORD_BANK : [];
+  const WORD_BANK_HARD = Array.isArray(window.WORD_BANK_HARD) ? window.WORD_BANK_HARD : [];
   const STORAGE_KEY = 'aika_alias_config_v1';
   const THEME_KEY = 'aika_alias_theme_v1';
 
@@ -103,6 +104,7 @@
 
   let config = {
     ...PRESETS.standard,
+    wordMode: 'easy', // 'easy' | 'hard'
     carryTimer: false,
     customWords: [],
     players: []
@@ -117,6 +119,7 @@
         config = {
           ...config,
           ...parsed,
+          wordMode: parsed.wordMode === 'hard' ? 'hard' : 'easy',
           customWords: Array.isArray(parsed.customWords) ? parsed.customWords : [],
           players: Array.isArray(parsed.players) ? parsed.players : []
         };
@@ -159,7 +162,8 @@
     history: [],
     totalWordsExplained: 0,
     totalTimeouts: 0,
-    totalActiveMs: 0
+    totalActiveMs: 0,
+    pendingWordMode: 'easy'
   };
 
   // ============================================================
@@ -203,13 +207,17 @@
     return copy;
   }
 
+  function activeWordBank() {
+    return config.wordMode === 'hard' ? WORD_BANK_HARD : WORD_BANK_EASY;
+  }
+
   function totalWordPoolCount() {
-    return WORD_BANK.length + config.customWords.length;
+    return activeWordBank().length + config.customWords.length;
   }
 
   function initDeck() {
     const customEntries = config.customWords.map((w) => ({ w, c: 'Oma sana' }));
-    state.deck = shuffle([...WORD_BANK, ...customEntries]);
+    state.deck = shuffle([...activeWordBank(), ...customEntries]);
   }
 
   function drawWord() {
@@ -240,6 +248,10 @@
 
   const els = {
     wordbankSubtitle: $('wordbank-subtitle'),
+    btnModeEasy: $('btn-mode-easy'),
+    btnModeHard: $('btn-mode-hard'),
+    cfgModeEasy: $('cfg-mode-easy'),
+    cfgModeHard: $('cfg-mode-hard'),
     headerTurnBadge: $('header-turn-badge'),
     btnTheme: $('btn-theme'),
     iconSun: $('icon-sun'),
@@ -662,8 +674,54 @@
     }).join('');
   }
 
+  function renderModeUi() {
+    const isHard = config.wordMode === 'hard';
+    if (els.btnModeEasy && els.btnModeHard) {
+      els.btnModeEasy.classList.toggle('active-easy', !isHard);
+      els.btnModeHard.classList.toggle('active-hard', isHard);
+      els.btnModeEasy.setAttribute('aria-pressed', String(!isHard));
+      els.btnModeHard.setAttribute('aria-pressed', String(isHard));
+    }
+    const modeLabel = isHard ? 'Vaikea versio' : 'Helppo versio';
+    const wordSuffix = isHard ? 'haastavaa sanaa' : 'arkista sanaa';
+    els.wordbankSubtitle.textContent = `${modeLabel} · ${totalWordPoolCount().toLocaleString('fi-FI')} ${wordSuffix}`;
+  }
+
+  function renderSettingsModeCards(mode) {
+    const isHard = mode === 'hard';
+    if (els.cfgModeEasy && els.cfgModeHard) {
+      els.cfgModeEasy.classList.toggle('selected-easy', !isHard);
+      els.cfgModeHard.classList.toggle('selected-hard', isHard);
+    }
+  }
+
+  function switchWordMode(nextMode) {
+    const normalized = nextMode === 'hard' ? 'hard' : 'easy';
+    if (config.wordMode === normalized) return;
+
+    config.wordMode = normalized;
+    state.pendingWordMode = normalized;
+    persistConfig();
+
+    const inProgress = state.phase !== 'idle' || state.history.length > 0 || state.turnNumber > 1;
+    if (inProgress) {
+      resetGame();
+      const label = normalized === 'hard'
+        ? `Vaikea versio valittu (${totalWordPoolCount().toLocaleString('fi-FI')} haastavaa sanaa) — uusi peli aloitettu!`
+        : `Helppo versio valittu (${totalWordPoolCount().toLocaleString('fi-FI')} arkista sanaa) — uusi peli aloitettu!`;
+      showAlert(normalized === 'hard' ? '🔥' : '✓', label, normalized === 'hard' ? 'warning' : 'success', 4000);
+    } else {
+      initDeck();
+      renderPhase();
+      const label = normalized === 'hard'
+        ? `Vaikea versio käytössä — pelkästään haastavia sanoja (${totalWordPoolCount().toLocaleString('fi-FI')} sanaa).`
+        : `Helppo versio käytössä — arkiset sanat (${totalWordPoolCount().toLocaleString('fi-FI')} sanaa).`;
+      showAlert(normalized === 'hard' ? '🔥' : '✓', label, normalized === 'hard' ? 'warning' : 'success', 3500);
+    }
+  }
+
   function renderPhase() {
-    els.wordbankSubtitle.textContent = `Yhteistyöpeli aikaa vastaan · ${totalWordPoolCount().toLocaleString('fi-FI')} sanaa`;
+    renderModeUi();
     els.headerTurnBadge.textContent = `Vuoro ${state.turnNumber}`;
     els.phaseIdle.classList.toggle('hidden', state.phase !== 'idle');
     els.phasePlaying.classList.toggle('hidden', state.phase !== 'playing' && state.phase !== 'paused');
@@ -1242,6 +1300,8 @@
   // 11. SETTINGS & MODALS
   // ============================================================
   function openSettings() {
+    state.pendingWordMode = config.wordMode;
+    renderSettingsModeCards(state.pendingWordMode);
     els.cfgTeam4.value = config.team4;
     els.cfgTeam6.value = config.team6;
     els.cfgTeam8.value = config.team8;
@@ -1295,6 +1355,7 @@
       return;
     }
 
+    config.wordMode = state.pendingWordMode === 'hard' ? 'hard' : 'easy';
     config.team4 = t4;
     config.team6 = t6;
     config.team8 = t8;
@@ -1312,12 +1373,25 @@
     persistConfig();
     closeSettings();
     resetGame();
-    showAlert('✓', 'Asetukset tallennettu ja uusi peli aloitettu!', 'success', 3000);
+    const versionText = config.wordMode === 'hard' ? 'Vaikea versio' : 'Helppo versio';
+    showAlert('✓', `Asetukset tallennettu (${versionText}) ja uusi peli aloitettu!`, 'success', 3500);
   }
 
   // ============================================================
   // 12. EVENT LISTENERS & BOOT
   // ============================================================
+  els.btnModeEasy.addEventListener('click', () => switchWordMode('easy'));
+  els.btnModeHard.addEventListener('click', () => switchWordMode('hard'));
+
+  els.cfgModeEasy.addEventListener('click', () => {
+    state.pendingWordMode = 'easy';
+    renderSettingsModeCards('easy');
+  });
+  els.cfgModeHard.addEventListener('click', () => {
+    state.pendingWordMode = 'hard';
+    renderSettingsModeCards('hard');
+  });
+
   els.btnTheme.addEventListener('click', () => {
     const curr = document.documentElement.getAttribute('data-theme');
     applyTheme(curr === 'dark' ? 'light' : 'dark');

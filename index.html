@@ -25,11 +25,16 @@
         </div>
         <div>
           <h1 class="brand-title">Aika-Alias</h1>
-          <p id="wordbank-subtitle" class="brand-subtitle">Yhteistyöpeli aikaa vastaan · 3 429 sanaa</p>
+          <p id="wordbank-subtitle" class="brand-subtitle">Helppo versio · 3 429 sanaa</p>
         </div>
       </div>
 
       <div class="header-actions">
+        <div class="mode-switch" role="group" aria-label="Sanaston versio">
+          <button id="btn-mode-easy" type="button" class="mode-btn active-easy" aria-pressed="true" title="Helppo versio (arkiset sanat)">Helppo</button>
+          <button id="btn-mode-hard" type="button" class="mode-btn" aria-pressed="false" title="Vaikea versio (pelkästään vaikeat sanat)">Vaikea</button>
+        </div>
+
         <span id="header-turn-badge" class="turn-badge surface-subtle tabular-nums">Vuoro 1</span>
 
         <button id="btn-theme" type="button" class="btn btn-secondary btn-icon" title="Vaihda vaalea / tumma teema" aria-label="Vaihda teema">
@@ -428,6 +433,20 @@
         <hr class="divider" />
 
         <div>
+          <div class="field-label">Sanaston versio</div>
+          <div class="mode-cards-2">
+            <button id="cfg-mode-easy" type="button" data-word-mode="easy" class="btn btn-secondary mode-card-btn selected-easy">
+              <span>Helppo versio</span>
+              <span class="preset-sub">3 429 arkista sanaa</span>
+            </button>
+            <button id="cfg-mode-hard" type="button" data-word-mode="hard" class="btn btn-secondary mode-card-btn">
+              <span>Vaikea versio</span>
+              <span class="preset-sub">779 haastavaa sanaa</span>
+            </button>
+          </div>
+        </div>
+
+        <div>
           <div class="field-label">Pelilaudan esiasetus</div>
           <div class="presets-grid">
             <button type="button" data-preset="standard" class="btn btn-secondary preset-btn">
@@ -514,6 +533,7 @@
   </div>
 
   <script src="words.js"></script>
+  <script src="words-hard.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

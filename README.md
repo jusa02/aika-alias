@@ -22,7 +22,9 @@ Pelilaudalla on kaksi erillistä palloreittiä:
 
 ## Ominaisuudet
 
-- **3 429 arkista ja hauskaa suomenkielistä sanaa** yhtenäisessä sanastossa — vaikeat akateemiset sanat on poistettu, ja pelin haaste kasvaa selitettävien sanojen määrän (`4 → 6 → 8`) sekä tiimalasin etenemisen myötä
+- **Kaksi peliversiota yhdellä klikkauksella (Helppo & Vaikea):**
+  - **Helppo versio:** **3 429 arkista ja hauskaa suomenkielistä sanaa** — haaste kasvaa selitettävien sanojen määrästä (`4 → 6 → 8`) ja tiimalasin etenemisestä.
+  - **Vaikea versio:** **779 haastavaa ja abstraktia suomenkielistä sanaa** (filosofia, tiede, psykologia, talous, yhteiskunta, kieli ja kulttuuri).
 - Animoitu, responsiivinen SVG-pelilauta mobiilille ja työpöydälle
 - Tumma ja vaalea väriteema (muistetaan selaimessa)
 - Ääniefektit Web Audio API:lla (kello, oikein, ohitus, aikalisä, liike, voitto/häviö)
@@ -53,5 +55,6 @@ Voit julkaista pelin suoraan GitHubista selaimessa pelattavaksi:
 
 - `index.html` — Pelin käyttöliittymä ja modaalit
 - `styles.css` — Vaalea ja tumma teema sekä responsiivinen tyylittely
-- `words.js` — 3 429 arkisen suomenkielisen sanan yhtenäinen sanapankki
+- `words.js` — Helpon version 3 429 arkisen suomenkielisen sanan sanapankki
+- `words-hard.js` — Vaikean version 779 haastavan suomenkielisen sanan sanapankki
 - `app.js` — Pelilogiikka, SVG-pelilauta, ajastin, animaatiot ja ääniefektit

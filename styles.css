@@ -152,6 +152,67 @@ button, input, textarea {
   border-radius: 8px;
 }
 
+.mode-switch {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  gap: 3px;
+  border-radius: 10px;
+  background-color: var(--subtle);
+  border: 1px solid var(--border);
+}
+
+.mode-btn {
+  border: none;
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+  user-select: none;
+}
+
+.mode-btn:hover {
+  color: var(--foreground);
+}
+
+.mode-btn.active-easy {
+  background-color: var(--success);
+  color: #ffffff;
+}
+
+.mode-btn.active-hard {
+  background-color: var(--error);
+  color: #ffffff;
+}
+
+.mode-cards-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.mode-card-btn {
+  flex-direction: column;
+  padding: 10px 12px;
+  text-align: left;
+  align-items: flex-start;
+  line-height: 1.35;
+}
+
+.mode-card-btn.selected-easy {
+  border-color: var(--success);
+  background-color: color-mix(in srgb, var(--success) 14%, var(--card));
+}
+
+.mode-card-btn.selected-hard {
+  border-color: var(--error);
+  background-color: color-mix(in srgb, var(--error) 14%, var(--card));
+}
+
 /* Buttons */
 .btn {
   display: inline-flex;
