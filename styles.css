@@ -1065,3 +1065,162 @@ kbd {
   background-color: var(--border);
   border-radius: 999px;
 }
+
+/* ============================================================
+   GAME SWITCHER NAVIGATION & MYSTERY WORD MODE
+   ============================================================ */
+.game-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px;
+  border-radius: 14px;
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.game-nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+
+.game-nav-link {
+  flex: 1 1 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+  color: var(--muted-foreground);
+  border: 1px solid transparent;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.game-nav-link:hover {
+  color: var(--foreground);
+  background-color: var(--subtle);
+}
+
+.game-nav-link.active {
+  background-color: color-mix(in srgb, var(--primary) 14%, var(--card));
+  color: var(--primary);
+  border-color: color-mix(in srgb, var(--primary) 38%, var(--border));
+}
+
+.nav-pill-tag {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--warning) 20%, transparent);
+  color: var(--warning);
+}
+
+/* Explainer's discreet secret target word bar */
+.secret-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 13px;
+  border-radius: 11px;
+  font-size: 12px;
+  background-color: color-mix(in srgb, var(--warning) 11%, var(--subtle));
+  border: 1px solid color-mix(in srgb, var(--warning) 35%, var(--border));
+}
+
+.secret-word-value {
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: 0.01em;
+  color: var(--foreground);
+}
+
+.secret-word-masked {
+  font-weight: 700;
+  color: var(--muted-foreground);
+  font-style: italic;
+}
+
+/* Guessing Phase Word Cards Grid */
+.guess-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (min-width: 560px) {
+  .guess-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.guess-word-card {
+  padding: 15px 12px;
+  border-radius: 12px;
+  background-color: var(--subtle);
+  border: 1px solid var(--border);
+  text-align: center;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  word-break: break-word;
+  animation: wordPop 0.22s ease-out;
+}
+
+/* Resolution Reveal Box & Clue/Distractor Chips */
+.mystery-reveal-banner {
+  padding: 14px 16px;
+  border-radius: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border: 1px solid var(--border);
+  background-color: var(--subtle);
+}
+
+.mystery-reveal-word {
+  font-size: 1.4rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.chip-clue {
+  background-color: color-mix(in srgb, var(--success) 16%, var(--card));
+  border: 1px solid color-mix(in srgb, var(--success) 45%, var(--border));
+  color: var(--success);
+  font-weight: 700;
+}
+
+.chip-distractor {
+  background-color: var(--subtle);
+  border: 1px solid var(--border);
+  color: var(--muted-foreground);
+  text-decoration: line-through;
+  opacity: 0.85;
+}
+
+.btn-danger-outline {
+  background-color: color-mix(in srgb, var(--error) 10%, var(--card));
+  color: var(--error);
+  border-color: color-mix(in srgb, var(--error) 36%, var(--border));
+}
+
+.btn-danger-outline:hover:not(:disabled) {
+  background-color: color-mix(in srgb, var(--error) 18%, var(--card));
+  transform: translateY(-1px);
+}
+

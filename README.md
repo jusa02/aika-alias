@@ -20,22 +20,32 @@ Pelilaudalla on kaksi erillistä palloreittiä:
 5. **Vuoron päättyessä aika (tiimalasi) liikkuu myös aina yhden pallon eteenpäin** Ajan reitillä (ellei tiimi jo päässyt maaliin).
 6. Peli päättyy, kun joko **tiimi pääsee oman reittinsä viimeiseen palloon (voitto)** tai **aika pääsee Ajan reitin viimeiseen palloon (häviö)**.
 
+## Pelisivut
+
+Sovelluksessa on **kaksi erillistä pelisivua**, joiden välillä voi vaihtaa yläpalkista milloin tahansa:
+
+1. **Klassikko — [`index.html`](index.html)** *(Helppo & Vaikea versio)*
+   - **Helppo versio:** **3 429 arkista ja hauskaa suomenkielistä sanaa** — haaste kasvaa selitettävien sanojen määrästä (`4 → 6 → 8`) ja tiimalasin etenemisestä.
+   - **Vaikea versio:** **779 haastavaa ja abstraktia suomenkielistä sanaa** (filosofia, tiede, psykologia, talous, yhteiskunta, kieli ja kulttuuri).
+2. **Mysteerisana — [`mysteeri.html`](mysteeri.html)** *(Uusi peli!)*
+   - **547 arvattavaa pääsanaa** (ja yli 2 700 yksisanaista vihjettä).
+   - Jokaisella vuorolla selittäjä selittää sekoitetussa järjestyksessä sekä **pääsanaan liittyviä vihjesanoja** että **täysin eri aihepiireistä poimittuja hämäyssanoja** (esim. pääsanalle *Karhu* 3 liittyvää sanaa kuten *Hunaja, Metsä, Eläin* + 3 liittymätöntä hämäyssanaa).
+   - Kun kaikki vuoron sanat on selitetty, tiimin täytyy hoksata mitkä sanat kuuluvat yhteen ja **arvata yhteinen pääsana** liikkuakseen eteenpäin!
+   - Valittavissa yhden klikkauksen pikavalitsimella joko **vaikeutuva reitti (`4 / 6 / 8`)** tai **klassinen `6 sanaa (3+3)`** -reitti.
+
 ## Ominaisuudet
 
-- **Kaksi peliversiota yhdellä klikkauksella (Helppo & Vaikea):**
-  - **Helppo versio:** **3 429 arkista ja hauskaa suomenkielistä sanaa** — haaste kasvaa selitettävien sanojen määrästä (`4 → 6 → 8`) ja tiimalasin etenemisestä.
-  - **Vaikea versio:** **779 haastavaa ja abstraktia suomenkielistä sanaa** (filosofia, tiede, psykologia, talous, yhteiskunta, kieli ja kulttuuri).
 - Animoitu, responsiivinen SVG-pelilauta mobiilille ja työpöydälle
-- Tumma ja vaalea väriteema (muistetaan selaimessa)
-- Ääniefektit Web Audio API:lla (kello, oikein, ohitus, aikalisä, liike, voitto/häviö)
-- Valinnainen pelaajien vuorokierto, esiasetukset (*Vakio*, *Pikapeli*, *Maraton*), mukautettavat reitit ja omat lisäsanat
+- Tumma ja vaalea väriteema (muistetaan selaimessa molemmilla sivuilla)
+- Ääniefektit Web Audio API:lla (kello, oikein, ohitus, aikalisä, pääsanan ratkaisu, liike, voitto/häviö)
+- Valinnainen pelaajien vuorokierto, esiasetukset ja mukautettavat reitit
 - Ei ulkoisia riippuvuuksia — toimii sellaisenaan selaimessa ja offline-tilassa
 
 ## Käyttöönotto
 
 ### Paikallisesti
 
-Avaa [`index.html`](index.html) suoraan selaimessa tai käynnistä paikallinen palvelin:
+Avaa [`index.html`](index.html) tai [`mysteeri.html`](mysteeri.html) suoraan selaimessa tai käynnistä paikallinen palvelin:
 
 ```bash
 python3 -m http.server 8000
@@ -45,16 +55,17 @@ ja avaa `http://localhost:8000`.
 
 ### GitHub Pages
 
-Voit julkaista pelin suoraan GitHubista selaimessa pelattavaksi:
+Voit julkaista pelit suoraan GitHubista selaimessa pelattavaksi:
 
 1. Avaa repositorion **Settings → Pages**.
 2. Valitse lähteeksi **Deploy from a branch** → haara `main` ja kansio `/ (root)`.
-3. Tallenna — peli julkaistaan osoitteeseen `https://jusa02.github.io/aika-alias/`.
+3. Tallenna — pelit julkaistaan osoitteisiin `https://jusa02.github.io/aika-alias/` ja `https://jusa02.github.io/aika-alias/mysteeri.html`.
 
 ## Tiedostorakenne
 
-- `index.html` — Pelin käyttöliittymä ja modaalit
-- `styles.css` — Vaalea ja tumma teema sekä responsiivinen tyylittely
-- `words.js` — Helpon version 3 429 arkisen suomenkielisen sanan sanapankki
-- `words-hard.js` — Vaikean version 779 haastavan suomenkielisen sanan sanapankki
-- `app.js` — Pelilogiikka, SVG-pelilauta, ajastin, animaatiot ja ääniefektit
+- `index.html` & `app.js` — Klassinen Aika-Alias (Helppo & Vaikea versio)
+- `mysteeri.html` & `app-mystery.js` — Aika-Alias: Mysteerisana -peli
+- `styles.css` — Yhteinen vaalea ja tumma teema sekä responsiivinen tyylittely
+- `words.js` — Helpon version 3 429 arkisen sanan sanapankki (toimii myös Mysteerisanan hämäyspankkina)
+- `words-hard.js` — Vaikean version 779 haastavan sanan sanapankki
+- `words-mystery.js` — Mysteerisanan 547 pääsanan ja vihjesanojen pankki + aihepiirisuodatus

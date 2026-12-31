@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aika-Alias: Mysteerisana — Yhteinen pääsana aikaa vastaan</title>
+  <meta name="description" content="Aika-Alias: Mysteerisana — Selitä vihjesanat ja hämäyssanat sekaisin, ja arvatkaa tiiminä mikä yhteinen pääsana yhdistää vihjeitä ennen kuin tiimalasi loppuu!" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23181c27'/%3E%3Cpath d='M18 12h28M18 52h28M22 12v10a10 10 0 0 0 4.4 8.3L32 34l5.6-3.7A10 10 0 0 0 42 22V12M22 52V42a10 10 0 0 1 4.4-8.3L32 30l5.6 3.7A10 10 0 0 1 42 42v10' fill='none' stroke='%2310b981' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <canvas id="confetti-canvas" class="confetti-canvas hidden"></canvas>
+
+  <div class="app-shell">
+    <!-- Game Switcher Navigation -->
+    <nav class="game-nav" aria-label="Pelimuodon valinta">
+      <div class="game-nav-links">
+        <a href="index.html" class="game-nav-link">
+          <span>🎯</span>
+          <span>Klassikko (Helppo &amp; Vaikea)</span>
+        </a>
+        <a href="mysteeri.html" class="game-nav-link active" aria-current="page">
+          <span>🔍</span>
+          <span>Mysteerisana</span>
+          <span class="nav-pill-tag">Uusi peli</span>
+        </a>
+      </div>
+    </nav>
+
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon surface-subtle" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--success);">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            <path d="M11 8v6"></path>
+            <path d="M8 11h6"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Aika-Alias: Mysteerisana</h1>
+          <p id="wordbank-subtitle" class="brand-subtitle">547 pääsanaa · Etsi yhdistävät vihjeet hämäysten joukosta</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="mode-switch" role="group" aria-label="Reittimuoto">
+          <button id="btn-track-six" type="button" class="mode-btn active-easy" aria-pressed="true" title="Jokaisella pallolla 6 sanaa: 3 vihjettä + 3 hämäystä">6 sanaa (3+3)</button>
+          <button id="btn-track-escalate" type="button" class="mode-btn" aria-pressed="false" title="Vaikeutuva reitti: 4 → 6 → 8 sanaa">4 / 6 / 8</button>
+        </div>
+
+        <span id="header-turn-badge" class="turn-badge surface-subtle tabular-nums">Vuoro 1</span>
+
+        <button id="btn-theme" type="button" class="btn btn-secondary btn-icon" title="Vaihda vaalea / tumma teema" aria-label="Vaihda teema">
+          <svg id="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg id="icon-moon" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <button id="btn-sound" type="button" class="btn btn-secondary btn-icon" title="Ääniefektit päälle / pois" aria-label="Ääniefektit">
+          <svg id="icon-sound-on" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="icon-sound-off" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+
+        <button id="btn-rules" type="button" class="btn btn-secondary btn-sm" title="Pelin säännöt">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+          <span class="hide-mobile">Säännöt</span>
+        </button>
+
+        <button id="btn-settings" type="button" class="btn btn-secondary btn-sm" title="Pelin asetukset">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span class="hide-mobile">Asetukset</span>
+        </button>
+
+        <button id="btn-reset" type="button" class="btn btn-secondary btn-sm" title="Aloita uusi peli">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="1 4 1 10 7 10"></polyline>
+            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+          </svg>
+          <span class="hide-mobile">Uusi peli</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Live Alert Banner -->
+    <div id="alert-banner" class="alert-banner hidden" role="status" aria-live="polite">
+      <div class="alert-content">
+        <span id="alert-icon"></span>
+        <span id="alert-text"></span>
+      </div>
+      <button id="btn-close-alert" type="button" class="alert-close" aria-label="Sulje ilmoitus">✕</button>
+    </div>
+
+    <!-- Main Board Section -->
+    <section class="surface-card board-section" aria-label="Pelilauta">
+      <!-- Team Track -->
+      <div class="track-block">
+        <div class="track-header">
+          <div class="track-title-group">
+            <span class="track-dot-badge" style="background-color: var(--primary);">T</span>
+            <h2 class="track-title">Tiimin reitti</h2>
+            <span id="team-pos-label" class="track-pos tabular-nums">Pallo 1 / 19</span>
+          </div>
+          <div id="team-legend" class="track-legend"></div>
+        </div>
+        <div id="team-board-wrap" class="surface-subtle board-wrap">
+          <svg id="team-track-svg" class="track-svg" role="img" aria-label="Tiimin reitti"></svg>
+        </div>
+      </div>
+
+      <!-- Time Track -->
+      <div class="track-block">
+        <div class="track-header">
+          <div class="track-title-group">
+            <span class="track-dot-badge" style="background-color: var(--error);">⌛</span>
+            <h2 class="track-title">Ajan reitti (Tiimalasi)</h2>
+            <span id="time-pos-label" class="track-pos tabular-nums">Pallo 1 / 16 · Rangaistus −1</span>
+          </div>
+          <div id="time-legend" class="track-legend"></div>
+        </div>
+        <div id="time-board-wrap" class="surface-subtle board-wrap">
+          <svg id="time-track-svg" class="track-svg" role="img" aria-label="Ajan reitti"></svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Play Area + Side Turn Log -->
+    <div class="workspace-grid">
+      <main class="surface-card play-console">
+        <!-- PHASE 1: IDLE / PRE-TURN -->
+        <div id="phase-idle" class="phase-stack">
+          <div class="phase-top-row">
+            <div>
+              <div class="section-kicker">Seuraava vuoro · Mysteerisana</div>
+              <h2 id="idle-explainer-title" class="phase-heading">Valmiina vuoroon!</h2>
+              <p class="muted-text">Anna laite selittäjälle. Tiimin tehtävä on arvata selitettävät sanat JA keksiä yhteinen pääsana!</p>
+            </div>
+            <div id="idle-zone-pill" class="zone-pill tabular-nums">3 vihjettä + 3 hämäystä</div>
+          </div>
+
+          <div class="metrics-3">
+            <div class="surface-subtle metric-card">
+              <div class="metric-label">Selitettävä</div>
+              <div id="idle-target-words" class="metric-value tabular-nums" style="color: var(--primary);">6</div>
+              <div id="idle-split-label" class="metric-label tabular-nums">3 vihjettä · 3 hämäystä</div>
+            </div>
+            <div class="surface-subtle metric-card">
+              <div class="metric-label">Vuoroaika</div>
+              <div id="idle-timer-preview" class="metric-value tabular-nums">1:00</div>
+              <div class="metric-label">per kierto</div>
+            </div>
+            <div class="surface-subtle metric-card">
+              <div class="metric-label">Tiimalasi nyt</div>
+              <div id="idle-penalty-preview" class="metric-value tabular-nums" style="color: var(--error);">−1</div>
+              <div class="metric-label">vuoron lopuksi</div>
+            </div>
+          </div>
+
+          <div class="surface-subtle rule-hint">
+            <strong>Mysteerisanan kulku:</strong> Selittäjä selittää <strong id="idle-rule-count">6</strong> sanaa sekoitetussa järjestyksessä: niistä <strong id="idle-rule-clues">3</strong> liittyy salaiseen pääsanaan ja <strong id="idle-rule-distractors">3</strong> ei liity siihen lainkaan. Kun sanat on selitetty, tiimin täytyy päätellä ja arvata <strong>yhteinen pääsana</strong> saadakseen vuoron pisteet eteenpäin!
+          </div>
+
+          <div class="action-row">
+            <button id="btn-start-turn" type="button" class="btn btn-primary btn-lg flex-1">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <polygon points="6 4 20 12 6 20 6 4"></polygon>
+              </svg>
+              <span>Aloita vuoro</span>
+            </button>
+            <button id="btn-edit-players-quick" type="button" class="btn btn-secondary btn-lg">
+              Pelaajat
+            </button>
+          </div>
+        </div>
+
+        <!-- PHASE 2 & 2B: PLAYING (EXPLAINING WORDS) & GUESSING (DEDUCING SECRET WORD) -->
+        <div id="phase-active" class="phase-stack hidden">
+          <!-- Shared Timer & Controls Header -->
+          <div class="playing-bar">
+            <div class="timer-cluster">
+              <div class="timer-ring-wrap">
+                <svg class="timer-ring-svg" viewBox="0 0 64 64">
+                  <circle cx="32" cy="32" r="27" fill="none" stroke="var(--border)" stroke-width="5"></circle>
+                  <circle id="timer-ring" cx="32" cy="32" r="27" fill="none" stroke="var(--primary)" stroke-width="5" stroke-linecap="round" stroke-dasharray="169.65" stroke-dashoffset="0"></circle>
+                </svg>
+                <span id="timer-display" class="timer-digits tabular-nums">1:00</span>
+              </div>
+              <div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <span id="playing-explainer" style="font-weight:700;">Selittäjä</span>
+                  <span id="playing-timeout-pill" class="timeout-pill tabular-nums hidden">+1 aikalisä</span>
+                </div>
+                <div class="track-pos tabular-nums" style="margin-top:2px;">
+                  Tiimalasi: <strong id="playing-penalty-live" style="color: var(--error);">−1</strong> askelta · <span id="playing-remaining-balls">15</span> palloa häviöön
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex; align-items:center; gap:8px;">
+              <button id="btn-undo-word" type="button" class="btn btn-secondary btn-sm" disabled title="Kumoa edellinen oikein-merkkaus">
+                <span>↶</span><span>Kumoa</span>
+              </button>
+              <button id="btn-pause" type="button" class="btn btn-secondary btn-sm" title="Tauko (P)">
+                <span id="pause-icon">⏸</span><span id="pause-label">Tauko</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Discreet Explainer Secret Target Word Bar -->
+          <div class="secret-bar">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+              <span>🔒 <strong>Kielletty pääsana (vain selittäjälle):</strong></span>
+              <span id="secret-target-text" class="secret-word-value">Karhu</span>
+            </div>
+            <button id="btn-toggle-secret" type="button" class="btn-link">Piilota</button>
+          </div>
+
+          <!-- Word Progress Dots -->
+          <div>
+            <div class="progress-header">
+              <span id="stage-progress-label" style="font-weight:600; color:var(--muted-foreground);">Vaihe 1/2 · Sanojen selitys</span>
+              <span id="word-progress-text" class="tabular-nums" style="font-weight:700;">0 / 6 sanaa selitetty</span>
+            </div>
+            <div id="word-progress-dots" class="progress-bars"></div>
+          </div>
+
+          <!-- SUB-STAGE A: EXPLAINING WORDS -->
+          <div id="substage-explaining" class="phase-stack">
+            <div class="surface-subtle word-stage">
+              <div id="word-card-content" style="width:100%;">
+                <div id="word-step-badge" class="word-category">Sana 1 / 6</div>
+                <div id="current-word" class="word-text">Hunaja</div>
+              </div>
+
+              <div id="pause-overlay-explain" class="pause-overlay hidden">
+                <div style="font-size:18px; font-weight:800;">Vuoro tauolla</div>
+                <p class="muted-text">Sanat ja pääsana on piilotettu tauon ajaksi.</p>
+                <button id="btn-resume-explain" type="button" class="btn btn-primary btn-lg">Jatka vuoroa</button>
+              </div>
+            </div>
+
+            <div class="play-controls-grid">
+              <button id="btn-correct" type="button" class="btn btn-success btn-xl">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+                <span>Oikein!</span>
+              </button>
+              <button id="btn-skip" type="button" class="btn btn-secondary btn-xl">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="23 4 23 10 17 10"></polyline>
+                  <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+                </svg>
+                <span>Ohita</span>
+              </button>
+            </div>
+
+            <div id="live-explained-wrap" class="hidden">
+              <div class="metric-label" style="font-weight:700; margin-bottom:6px;">Jo selitetyt sanat tällä vuorolla</div>
+              <div id="live-explained-chips" class="chips-wrap"></div>
+            </div>
+
+            <div class="kbd-hints">
+              <span><kbd>Välilyönti</kbd> Oikein</span>
+              <span><kbd>S</kbd> Ohita</span>
+              <span><kbd>P</kbd> Tauko</span>
+            </div>
+          </div>
+
+          <!-- SUB-STAGE B: GUESSING THE SECRET TARGET WORD -->
+          <div id="substage-guessing" class="phase-stack hidden" style="position:relative;">
+            <div class="surface-subtle rule-hint" style="text-align:center; font-size:13px;">
+              🔍 <strong>Kaikki sanat selitetty!</strong> Mitkä <strong id="guess-clue-count">3</strong> alla olevista sanoista liittyvät yhteen — mikä on <strong>arvattava pääsana</strong>?
+            </div>
+
+            <div id="guess-words-grid" class="guess-grid"></div>
+
+            <div id="pause-overlay-guess" class="pause-overlay hidden">
+              <div style="font-size:18px; font-weight:800;">Vuoro tauolla</div>
+              <p class="muted-text">Vihjesanat on piilotettu tauon ajaksi.</p>
+              <button id="btn-resume-guess" type="button" class="btn btn-primary btn-lg">Jatka arvailua</button>
+            </div>
+
+            <div class="play-controls-grid">
+              <button id="btn-mystery-correct" type="button" class="btn btn-success btn-xl">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+                <span>Pääsana arvattiin oikein!</span>
+              </button>
+              <button id="btn-mystery-giveup" type="button" class="btn btn-danger-outline btn-lg">
+                <span>Ei keksitty · Paljasta</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PHASE 3: TURN RESOLUTION -->
+        <div id="phase-resolving" class="phase-stack hidden">
+          <div class="phase-top-row">
+            <div>
+              <div class="section-kicker">Vuoro päättyi</div>
+              <h2 id="resolve-title" class="phase-heading">Pääsana arvattiin oikein!</h2>
+            </div>
+            <span id="resolve-status-tag" class="zone-pill surface-subtle">Siirretään nappulaa...</span>
+          </div>
+
+          <!-- Revealed Target Word Banner -->
+          <div class="mystery-reveal-banner">
+            <div>
+              <div class="metric-label" style="font-weight:700;">Arvattava pääsana</div>
+              <div id="res-mystery-word" class="mystery-reveal-word">Karhu</div>
+            </div>
+            <span id="res-mystery-outcome-pill" class="zone-pill">✓ Oikein arvattu</span>
+          </div>
+
+          <div class="metrics-3">
+            <div id="res-box-forward" class="surface-subtle metric-card">
+              <div class="metric-label">Pisteet eteenpäin</div>
+              <div id="res-forward-val" class="metric-value tabular-nums" style="color: var(--success);">+6</div>
+              <div id="res-forward-sub" class="metric-label">sanaa + pääsana</div>
+            </div>
+            <div id="res-box-back" class="surface-subtle metric-card">
+              <div class="metric-label">Tiimalasi</div>
+              <div id="res-back-val" class="metric-value tabular-nums" style="color: var(--error);">−1</div>
+              <div class="metric-label">taaksepäin</div>
+            </div>
+            <div id="res-box-net" class="surface-subtle metric-card">
+              <div class="metric-label">Kokonaisliike</div>
+              <div id="res-net-val" class="metric-value tabular-nums" style="color: var(--primary);">+5</div>
+              <div id="res-pos-summary" class="metric-label tabular-nums">Pallo 1 → 6</div>
+            </div>
+          </div>
+
+          <div id="res-time-advance-note" class="surface-subtle rule-hint hidden" style="color: var(--foreground);">
+            ⌛ Vuoron päättyessä tiimalasi siirtyy +1 pallon eteenpäin.
+          </div>
+
+          <div class="settings-2col">
+            <div>
+              <div class="metric-label" style="font-weight:700; margin-bottom:6px; color:var(--success);">✓ Pääsanaan liittyneet vihjeet</div>
+              <div id="res-clues-chips" class="chips-wrap"></div>
+            </div>
+            <div>
+              <div class="metric-label" style="font-weight:700; margin-bottom:6px;">✕ Hämäyssanat (eivät liittyneet)</div>
+              <div id="res-distractors-chips" class="chips-wrap"></div>
+            </div>
+          </div>
+
+          <button id="btn-next-turn" type="button" class="btn btn-primary btn-lg w-full">
+            Seuraava vuoro →
+          </button>
+        </div>
+
+        <!-- PHASE 4: GAME OVER -->
+        <div id="phase-gameover" class="gameover-wrap hidden">
+          <div id="gameover-emblem" class="gameover-emblem surface-subtle">🏆</div>
+          <div>
+            <h2 id="gameover-title" class="phase-heading">Tiimi voitti!</h2>
+            <p id="gameover-subtitle" class="muted-text" style="max-width:440px; margin:6px auto 0;">
+              Mahtavaa päättelyä ja yhteistyötä! Ratkaisitte pääsanat ja pääsitte maaliin ennen tiimalasia.
+            </p>
+          </div>
+
+          <div class="metrics-4">
+            <div class="surface-subtle metric-card">
+              <div class="metric-label">Vuoroja</div>
+              <div id="stat-turns" class="metric-value tabular-nums">0</div>
+            </div>
+            <div class="surface-subtle metric-card">
+              <div class="metric-label">Pääsanoja oikein</div>
+              <div id="stat-mysteries" class="metric-value tabular-nums">0</div>
+            </div>
+            <div class="surface-subtle metric-card">
+              <div class="metric-label">Sanoja selitetty</div>
+              <div id="stat-words" class="metric-value tabular-nums">0</div>
+            </div>
+            <div class="surface-subtle metric-card">
+              <div class="metric-label">Kokonaisaika</div>
+              <div id="stat-duration" class="metric-value tabular-nums">0:00</div>
+            </div>
+          </div>
+
+          <div class="gameover-actions">
+            <button id="btn-play-again" type="button" class="btn btn-primary btn-lg">Pelaa uudelleen</button>
+            <button id="btn-gameover-settings" type="button" class="btn btn-secondary btn-lg">Muuta asetuksia</button>
+          </div>
+        </div>
+      </main>
+
+      <!-- Side Panel -->
+      <aside class="surface-card sidebar-card">
+        <div class="sidebar-header">
+          <h3 class="sidebar-title">Peliloki</h3>
+          <span id="total-words-badge" class="track-pos tabular-nums">0 pääsanaa</span>
+        </div>
+
+        <div class="surface-subtle players-box">
+          <div class="players-box-top">
+            <span class="metric-label" style="font-weight:700;">Selittäjien järjestys</span>
+            <button id="btn-manage-players" type="button" class="btn-link">Muokkaa</button>
+          </div>
+          <div id="players-pills" class="chips-wrap" style="font-size:12px;">
+            <span class="muted-text" style="margin:0;">Vapaa vuorojärjestys (lisää halutessasi nimet)</span>
+          </div>
+        </div>
+
+        <div id="turn-log-list" class="turn-log">
+          <div class="surface-subtle turn-log-empty">Ratkaistut mysteerisanat ilmestyvät tähän.</div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- RULES MODAL -->
+  <div id="modal-rules" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="rules-modal-title">
+    <div class="surface-card modal-panel">
+      <div class="modal-header">
+        <h2 id="rules-modal-title">Mysteerisana — Säännöt</h2>
+        <button id="btn-close-rules" type="button" class="btn btn-secondary btn-sm">Sulje</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin:0;">
+          <strong>Kaikki pelaajat pelaavat yhtenä tiiminä aikaa vastaan.</strong> Jokaisella vuorolla on yksi salainen <strong>arvattava pääsana</strong> (esim. <em>Karhu</em>), joka tiimin täytyy keksiä selitettyjen sanojen joukosta!
+        </p>
+
+        <div>
+          <strong>1. Vihjesanat ja hämäyssanat</strong>
+          <ul class="rules-list">
+            <li>Vuoron sanat koostuvat <strong>pääsanaan liittyvistä vihjesanoista</strong> (esim. <em>Hunaja, Metsä, Eläin</em>) sekä <strong>täysin liittymättömistä hämäyssanoista</strong> (esim. <em>Polkupyörä, Silitysrauta, Appelsiini</em>) sekoitetussa järjestyksessä.</li>
+            <li>Selittäjä näkee kielletyn pääsanan ruudullaan (jottei vahingossa sano sitä ääneen) ja selittää vuoron kaikki sanat tiimille yksitellen.</li>
+            <li>Jos selittäjä painaa <strong>Ohita</strong>, vihjesanan tilalle tulee saman pääsanan toinen vihjesana ja hämäyssanan tilalle uusi hämäyssana — suhde säilyy aina oikeana!</li>
+          </ul>
+        </div>
+
+        <div>
+          <strong>2. Yhteisen pääsanan arvaaminen</strong>
+          <ul class="rules-list">
+            <li>Heti kun vuoron kaikki sanat on selitetty, ne tulevat näkyviin ruudulle.</li>
+            <li>Tiimin täytyy hoksata, mitkä sanat kuuluvat yhteen, ja arvata <strong>mikä pääsana yhdistää niitä</strong> (esim. <em>"Karhu!"</em>).</li>
+            <li>Jos 1 minuutin kello täyttyy kesken selityksen tai pääsanan miettimisen, tiimalasi etenee <strong>+1 pallon</strong> ja uusi minuutti alkaa heti.</li>
+          </ul>
+        </div>
+
+        <div>
+          <strong>3. Liikkuminen pelilaudalla</strong>
+          <ul class="rules-list">
+            <li><strong>Pääsana oikein:</strong> Tiimi liikkuu <strong>eteenpäin</strong> kaikkien selitettyjen sanojen verran (esim. +4, +6 tai +8) ja sen jälkeen <strong>taaksepäin</strong> tiimalasin numeron verran.</li>
+            <li><strong>Pääsanaa ei keksitty:</strong> Tiimi saa <strong>0 askelta eteenpäin</strong> ja liikkuu silti tiimalasin numeron verran taaksepäin.</li>
+            <li>Jokaisen vuoron päätteeksi tiimalasi liikkuu myös aina <strong>+1 pallon eteenpäin</strong>. Tiimi voittaa pääsemällä Maaliin ennen kuin tiimalasi saavuttaa viimeisen pallon!</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div id="modal-settings" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+    <div class="surface-card modal-panel">
+      <div class="modal-header">
+        <h2 id="settings-modal-title">Mysteerisanan asetukset</h2>
+        <button id="btn-close-settings" type="button" class="btn btn-secondary btn-sm">Sulje</button>
+      </div>
+
+      <div class="modal-body">
+        <div>
+          <label class="field-label" for="input-player-name">Pelaajat (valinnainen vuorokierto)</label>
+          <div class="input-row">
+            <input id="input-player-name" type="text" maxlength="24" placeholder="Lisää pelaajan nimi..." class="text-input flex-1" />
+            <button id="btn-add-player" type="button" class="btn btn-primary btn-sm">Lisää</button>
+          </div>
+          <div id="settings-players-list" class="chips-wrap" style="margin-top:8px;"></div>
+        </div>
+
+        <hr class="divider" />
+
+        <div>
+          <div class="field-label">Vihjesanojen ja hämäyssanojen suhde</div>
+          <div class="mode-cards-2">
+            <button id="cfg-ratio-three" type="button" class="btn btn-secondary mode-card-btn selected-easy">
+              <span>Aina 3 vihjesanaa</span>
+              <span class="preset-sub">4→3+1 · 6→3+3 · 8→3+5</span>
+            </button>
+            <button id="cfg-ratio-half" type="button" class="btn btn-secondary mode-card-btn">
+              <span>Puolet ja puolet</span>
+              <span class="preset-sub">4→2+2 · 6→3+3 · 8→4+4</span>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div class="field-label">Pelilaudan esiasetus</div>
+          <div class="presets-grid" style="grid-template-columns: repeat(2, minmax(0, 1fr));">
+            <button type="button" data-preset="standard" class="btn btn-secondary preset-btn">
+              <span>Vakio (4 / 6 / 8)</span><span class="preset-sub">6/6/6 · Aika 4/4/4/3</span>
+            </button>
+            <button type="button" data-preset="sixonly" class="btn btn-secondary preset-btn">
+              <span>Klassinen 6 sanaa (3+3)</span><span class="preset-sub">0/18/0 · Kaikki pallot 3+3</span>
+            </button>
+            <button type="button" data-preset="quick" class="btn btn-secondary preset-btn">
+              <span>Pikapeli</span><span class="preset-sub">4/4/4 · Aika 3/3/3/2</span>
+            </button>
+            <button type="button" data-preset="marathon" class="btn btn-secondary preset-btn">
+              <span>Maraton</span><span class="preset-sub">8/8/8 · Aika 5/5/5/4</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="settings-2col">
+          <div class="surface-subtle settings-box">
+            <div style="font-size:12px; font-weight:700;">Tiimin reitin pallot</div>
+            <div class="nums-grid-3">
+              <label class="num-field">
+                <span>4 sanaa</span>
+                <input id="cfg-team-4" type="number" min="0" max="20" value="6" class="num-input tabular-nums" />
+              </label>
+              <label class="num-field">
+                <span>6 sanaa</span>
+                <input id="cfg-team-6" type="number" min="0" max="25" value="6" class="num-input tabular-nums" />
+              </label>
+              <label class="num-field">
+                <span>8 sanaa</span>
+                <input id="cfg-team-8" type="number" min="0" max="20" value="6" class="num-input tabular-nums" />
+              </label>
+            </div>
+          </div>
+
+          <div class="surface-subtle settings-box">
+            <div style="font-size:12px; font-weight:700;">Ajan reitin pallot</div>
+            <div class="nums-grid-4">
+              <label class="num-field">
+                <span>−1</span>
+                <input id="cfg-time-1" type="number" min="0" max="12" value="4" class="num-input tabular-nums" />
+              </label>
+              <label class="num-field">
+                <span>−2</span>
+                <input id="cfg-time-2" type="number" min="0" max="12" value="4" class="num-input tabular-nums" />
+              </label>
+              <label class="num-field">
+                <span>−3</span>
+                <input id="cfg-time-3" type="number" min="0" max="12" value="4" class="num-input tabular-nums" />
+              </label>
+              <label class="num-field">
+                <span>−5</span>
+                <input id="cfg-time-5" type="number" min="0" max="12" value="3" class="num-input tabular-nums" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <label class="surface-subtle settings-inline-row">
+          <div>
+            <div style="font-size:12px; font-weight:700;">Kierrosaika (sekuntia)</div>
+            <div style="font-size:12px; color:var(--muted-foreground);">Oletus 60 s (1 min)</div>
+          </div>
+          <input id="cfg-turn-seconds" type="number" min="15" max="180" step="5" value="60" class="num-input tabular-nums" style="width:74px;" />
+        </label>
+
+        <label class="surface-subtle settings-inline-row" style="cursor:pointer;">
+          <div>
+            <div style="font-size:12px; font-weight:700;">Kello käy myös pääsanan arvauksen aikana</div>
+            <div style="font-size:12px; color:var(--muted-foreground);">Oletuksena päällä — säästetty selitysaika jää tiimille pääsanan miettimiseen!</div>
+          </div>
+          <input id="cfg-timer-guess" type="checkbox" checked style="width:18px; height:18px; flex-shrink:0; accent-color:var(--primary);" />
+        </label>
+
+        <label class="surface-subtle settings-inline-row" style="cursor:pointer;">
+          <div>
+            <div style="font-size:12px; font-weight:700;">Jatkuva tiimalasi vuorojen välillä (lisähaaste)</div>
+            <div style="font-size:12px; color:var(--muted-foreground);">Jos päällä, jäljellä oleva aika jatkuu seuraavalle vuorolle.</div>
+          </div>
+          <input id="cfg-carry-timer" type="checkbox" style="width:18px; height:18px; flex-shrink:0; accent-color:var(--primary);" />
+        </label>
+      </div>
+
+      <div class="modal-footer">
+        <button id="btn-save-players-only" type="button" class="btn btn-secondary btn-sm">Tallenna pelaajat</button>
+        <button id="btn-apply-settings" type="button" class="btn btn-primary btn-sm">Tallenna ja aloita uusi peli</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="words.js"></script>
+  <script src="words-mystery.js"></script>
+  <script src="app-mystery.js"></script>
+</body>
+</html>
